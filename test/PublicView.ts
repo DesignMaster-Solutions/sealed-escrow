@@ -3,6 +3,7 @@ import { writeFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { network } from 'hardhat';
+import { decodeEventLog, type Abi } from 'viem';
 
 const SHARE = 900_000_000n;
 const FEE = 100_000_000n;
@@ -14,7 +15,8 @@ const DAY = 86_400n;
 //   carry the plaintext by design (@fhevm/host-contracts-cleartext); on BSC testnet they carry ciphertext, so that
 //   column only means something when the same scan runs on testnet receipts.
 type Hits = { share: number; fee: number; total: number };
-type Seen = { tx: number; ourBytes: number; ours: Hits; mock: Hits };
+type Shown = { step: string; contract: string; event: string; args: Record<string, string> };
+type Seen = { tx: number; ourBytes: number; ours: Hits; mock: Hits; events: Shown[] };
 
 const word = (v: bigint) => v.toString(16).padStart(64, '0');
 const count = (hay: string, needle: string) => hay.split(needle).length - 1;
@@ -30,21 +32,34 @@ void describe('Public view: what the chain shows an outsider', async function ()
   const publicClient = await viem.getPublicClient();
   const now = async () => (await publicClient.getBlock()).timestamp;
 
-  async function seen(hashes: `0x${string}`[], ourContracts: string[]): Promise<Seen> {
-    const mine = new Set(ourContracts.map((x) => x.toLowerCase()));
+  // Our contracts' logs decoded as an explorer would show them, for the demo page (docs/index.html).
+  async function seen(
+    hashes: `0x${string}`[],
+    ourContracts: { name: string; address: string; abi: Abi }[],
+  ): Promise<Seen> {
+    const mine = new Map(ourContracts.map((c) => [c.address.toLowerCase(), c]));
+    const steps = ['open', 'deliver', 'release'];
+    const events: Shown[] = [];
     let ours = '';
     let mock = '';
-    for (const hash of hashes) {
+    for (const [i, hash] of hashes.entries()) {
       const tx = await publicClient.getTransaction({ hash });
       const receipt = await publicClient.waitForTransactionReceipt({ hash });
       mock += tx.input.slice(2);
       for (const log of receipt.logs) {
         const bytes = log.topics.map((t) => t.slice(2)).join('') + log.data.slice(2);
-        if (mine.has(log.address.toLowerCase())) ours += bytes;
-        else mock += bytes;
+        const c = mine.get(log.address.toLowerCase());
+        if (!c) {
+          mock += bytes;
+          continue;
+        }
+        ours += bytes;
+        const d = decodeEventLog({ abi: c.abi, data: log.data, topics: log.topics });
+        const args = Object.fromEntries(Object.entries(d.args ?? {}).map(([k, v]) => [k, String(v)]));
+        events.push({ step: steps[i] ?? String(i), contract: c.name, event: d.eventName, args });
       }
     }
-    return { tx: hashes.length, ourBytes: ours.length / 2, ours: hits(ours), mock: hits(mock) };
+    return { tx: hashes.length, ourBytes: ours.length / 2, ours: hits(ours), mock: hits(mock), events };
   }
 
   void it('the open escrow publishes the amounts; the sealed escrow publishes none of them', async function () {
@@ -73,8 +88,14 @@ void describe('Public view: what the chain shows an outsider', async function ()
       await sealed.write.deliver([1n, 'https://example.com/d'], { account: freelancer.account }),
       await sealed.write.release([1n]),
     ];
-    const a = await seen(openFlow, [open.address, plain.address]);
-    const b = await seen(sealedFlow, [sealed.address, conf.address]);
+    const a = await seen(openFlow, [
+      { name: 'OpenEscrow', address: open.address, abi: open.abi },
+      { name: 'PlainUSDMock (ERC-20)', address: plain.address, abi: plain.abi },
+    ]);
+    const b = await seen(sealedFlow, [
+      { name: 'SealedEscrow', address: sealed.address, abi: sealed.abi },
+      { name: 'ConfidentialUSDMock (ERC-7984 mock)', address: conf.address, abi: conf.abi },
+    ]);
 
     // Control: the scan must find the amounts where they are public, or a zero below proves nothing.
     assert.ok(a.ours.share > 0 && a.ours.fee > 0, `open escrow scan found no amount: ${JSON.stringify(a.ours)}`);
@@ -97,6 +118,8 @@ void describe('Public view: what the chain shows an outsider', async function ()
       `| Sealed (FHE) | ${String(b.tx)} | ${String(b.ourBytes)} | ${cell(b.ours)} | ${cell(b.mock)} |`,
     ];
     writeFileSync('docs/public-view.md', `${lines.join('\n')}\n`);
+    const amounts = { share: String(SHARE), fee: String(FEE), total: String(SHARE + FEE), decimals: 6 };
+    writeFileSync('docs/public-view.json', `${JSON.stringify({ amounts, open: a, sealed: b }, null, 2)}\n`);
     console.log(lines.join('\n'));
   });
 });

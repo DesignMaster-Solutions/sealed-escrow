@@ -1,0 +1,99 @@
+{
+  "amounts": {
+    "share": "900000000",
+    "fee": "100000000",
+    "total": "1000000000",
+    "decimals": 6
+  },
+  "open": {
+    "tx": 3,
+    "ourBytes": 384,
+    "ours": {
+      "share": 1,
+      "fee": 1,
+      "total": 1
+    },
+    "mock": {
+      "share": 1,
+      "fee": 1,
+      "total": 0
+    },
+    "events": [
+      {
+        "step": "open",
+        "contract": "PlainUSDMock (ERC-20)",
+        "event": "Transfer",
+        "args": {
+          "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+          "to": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+          "value": "1000000000"
+        }
+      },
+      {
+        "step": "release",
+        "contract": "PlainUSDMock (ERC-20)",
+        "event": "Transfer",
+        "args": {
+          "from": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+          "to": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+          "value": "900000000"
+        }
+      },
+      {
+        "step": "release",
+        "contract": "PlainUSDMock (ERC-20)",
+        "event": "Transfer",
+        "args": {
+          "from": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+          "to": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+          "value": "100000000"
+        }
+      }
+    ]
+  },
+  "sealed": {
+    "tx": 3,
+    "ourBytes": 416,
+    "ours": {
+      "share": 0,
+      "fee": 0,
+      "total": 0
+    },
+    "mock": {
+      "share": 2,
+      "fee": 2,
+      "total": 0
+    },
+    "events": [
+      {
+        "step": "open",
+        "contract": "SealedEscrow",
+        "event": "JobOpened",
+        "args": {
+          "id": "1",
+          "client": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+          "freelancer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+          "agency": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
+        }
+      },
+      {
+        "step": "deliver",
+        "contract": "SealedEscrow",
+        "event": "Delivered",
+        "args": {
+          "id": "1",
+          "link": "https://example.com/d"
+        }
+      },
+      {
+        "step": "release",
+        "contract": "SealedEscrow",
+        "event": "Released",
+        "args": {
+          "id": "1",
+          "by": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266"
+        }
+      }
+    ]
+  }
+}
