@@ -9,13 +9,29 @@ Status (Dec 15, 2026): **contract and tests done, running on the FHEVM mock.** N
 
 ```bash
 npm ci
-npx hardhat test   # 7 tests: release, silent-client claim, refund, underfunded, overflow, per-payee decryption, roles
+npx hardhat test   # 8 tests: release, silent-client claim, refund, underfunded, overflow, per-payee decryption, roles, cost
 ```
 
 - [`contracts/SealedEscrow.sol`](contracts/SealedEscrow.sol): the escrow (`ZamaBscConfig`, chain 97 / 56).
 - [`contracts/ConfidentialUSDMock.sol`](contracts/ConfidentialUSDMock.sol): test stand-in exposing the ERC-7984 calls the escrow uses (`setOperator`, `confidentialTransfer`, `confidentialTransferFrom`). The npm release of OpenZeppelin Confidential Contracts (0.5.3) still pins `@fhevm/solidity` 0.11.1 while the current Zama template ships 0.14.9, so the escrow depends only on that interface and the mock is swapped for the real cUSDT at deploy.
 
 Two guards the tests prove: a client who owns less than share + fee opens a job worth **0 on both lines** (no partial payout, no revert that would leak the amount); and an encrypted share + fee that wraps past 2^64 is treated as a failed deposit (without the guard, the overflow test fails: the client loses the deposit).
+
+## What privacy costs (measured, Dec 15, 2026)
+
+Same job flow, same amounts (900 + 100), run side by side by [`test/Cost.ts`](test/Cost.ts) against a plaintext twin ([`contracts/baseline/OpenEscrow.sol`](contracts/baseline/OpenEscrow.sol), plain ERC-20). Gas from the receipts on the local FHEVM host; HCU (homomorphic complexity units) from `fhevm.computeTransactionHCU`, checked against the host's per-transaction caps, so the test fails if a step grows past what the chain accepts.
+
+| Step                                  | Open escrow gas | Sealed escrow gas |    x | Sealed HCU (cap 20,000,000) | HCU depth (cap 5,000,000) |
+| ------------------------------------- | --------------: | ----------------: | ---: | --------------------------: | ------------------------: |
+| open (deposit share + fee)            |          184713 |           2558348 | 13.9 |                     2004192 |                   1463000 |
+| deliver (link, no money)              |           54208 |             56405 |  1.0 |                           0 |                         0 |
+| release (pay both lines)              |           88560 |           1124151 | 12.7 |                     1056128 |                    732000 |
+| refund (deadline passed)              |           61135 |            665877 | 10.9 |                      690032 |                    528000 |
+| happy path (open + deliver + release) |          327481 |           3738904 | 11.4 |                             |                           |
+
+Reading it: keeping the amounts sealed costs about **11x the gas** of the open escrow on the paid path, almost all of it in `open` (decrypting nothing, it checks the deposit and the overflow with `select`) and in the two encrypted transfers. The heaviest step, `open`, uses **10% of the per-transaction HCU cap**, so a job can carry more payees before it hits the limit. `deliver` touches no ciphertext and costs the same in both.
+
+Limits: gas varies by a few dozen units between runs (input proof bytes); these are local numbers (Hardhat + FHEVM mock host contracts), not BSC testnet receipts; the confidential token is the test mock, not cUSDT. The testnet run replaces this table when the deploy is done.
 
 ## The flow
 
@@ -25,12 +41,12 @@ Two guards the tests prove: a client who owns less than share + fee opens a job 
 
 ## What stays encrypted, and who can decrypt
 
-| Data | Visible on chain | Who can decrypt |
-|---|---|---|
-| Job amount | no (`euint64` handle) | client, payees of that job |
-| Split per payee | no | client, and each payee only their own share |
-| Payee balances | no | the balance owner |
-| Job state, deadlines, delivery link, addresses | yes | everyone (needed to enforce the rules) |
+| Data                                           | Visible on chain      | Who can decrypt                             |
+| ---------------------------------------------- | --------------------- | ------------------------------------------- |
+| Job amount                                     | no (`euint64` handle) | client, payees of that job                  |
+| Split per payee                                | no                    | client, and each payee only their own share |
+| Payee balances                                 | no                    | the balance owner                           |
+| Job state, deadlines, delivery link, addresses | yes                   | everyone (needed to enforce the rules)      |
 
 The contract never branches on a decrypted value: release, claim and refund use FHE `select` so a failed or partial transfer does not leak the amount.
 
@@ -40,7 +56,7 @@ The contract never branches on a decrypted value: release, claim and refund use 
 - Tests for the three exits (release, silent-client claim, refund) and for the access-control list on each handle.
 - Deployment on BNB Smart Chain testnet with the cUSDCMock/cUSDT test token.
 - Web demo (Zama SDK): create a job, deliver, release, and a "public view" pane that shows what an outsider sees on the explorer.
-- Measured: gas and wall-clock time of each step on BSC testnet versus a plaintext escrow, reported in this README.
+- Measured: gas and HCU of each step versus a plaintext escrow on the local FHEVM host (done, table above); next, the same on BSC testnet with wall-clock time.
 - 3-minute video and an X thread introducing the project.
 
 ## Prior art from the same builder
