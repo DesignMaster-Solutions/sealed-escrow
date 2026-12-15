@@ -33,6 +33,19 @@ Reading it: keeping the amounts sealed costs about **11x the gas** of the open e
 
 Limits: gas varies by a few dozen units between runs (input proof bytes); these are local numbers (Hardhat + FHEVM mock host contracts), not BSC testnet receipts; the confidential token is the test mock, not cUSDT. The testnet run replaces this table when the deploy is done.
 
+## What an outsider sees (measured, Dec 15, 2026)
+
+[`test/PublicView.ts`](test/PublicView.ts) runs the same job (open 900 + 100, deliver, release) through both escrows and scans every public byte of the three transactions for the amounts, written as on-chain words.
+
+| Escrow | Transactions | Bytes of our contracts' logs | Found in our logs (900 / 100 / 1,000) | Found in calldata + host logs, local cleartext host only |
+|---|---:|---:|---:|---:|
+| Open (plain ERC-20) | 3 | 384 | 1 / 1 / 1 | 1 / 1 / 0 |
+| Sealed (FHE) | 3 | 416 | 0 / 0 / 0 | 2 / 2 / 0 |
+
+Reading it: the open escrow prints the share, the fee and the total in its own token transfer logs, which is exactly what a competitor reads on BscScan. The sealed escrow's contracts (escrow + token) emit 416 bytes of logs per job and none of them is an amount. The test fails if that changes, and its control (the open escrow must show the amounts) keeps a blind scanner from passing.
+
+Limit, stated plainly: the right-hand column is not a leak in Sealed Escrow but a property of the local test host. On `@fhevm/host-contracts-cleartext` the input proof and the FHEVM executor log (`FHEVM_EXECUTOR_ADDRESS`) carry the plaintext so the mock can compute; on BSC testnet those bytes are ciphertext and a zero-knowledge proof. That column is only evidence once the same scan runs on the testnet receipts, which waits for the deploy above.
+
 ## The flow
 
 1. **Client opens a job**: deposits confidential USDT (cUSDT, ERC-7984) into the escrow. The amount and the split between payees (freelancer, agency fee) are encrypted inputs.
