@@ -5,7 +5,17 @@
 Entry for the **BNB Privacy Hackathon** (HackQuest, Dec 15, 2026 to Jan 15, 2027), track **Zama: Confidential Onchain Finance**.
 Team: Design Master Solutions LLC (solo builder, Alan De Bortolo). Registered on HackQuest on Dec 15, 2026 ([proof](docs/hackquest-registered-2026-12-15.png)).
 
-Status: **scope only.** No contract or app code yet; everything below is the plan built during the hackathon window.
+Status (Dec 15, 2026): **contract and tests done, running on the FHEVM mock.** Next: BSC testnet deploy, web demo, measurements, video.
+
+```bash
+npm ci
+npx hardhat test   # 7 tests: release, silent-client claim, refund, underfunded, overflow, per-payee decryption, roles
+```
+
+- [`contracts/SealedEscrow.sol`](contracts/SealedEscrow.sol): the escrow (`ZamaBscConfig`, chain 97 / 56).
+- [`contracts/ConfidentialUSDMock.sol`](contracts/ConfidentialUSDMock.sol): test stand-in exposing the ERC-7984 calls the escrow uses (`setOperator`, `confidentialTransfer`, `confidentialTransferFrom`). The npm release of OpenZeppelin Confidential Contracts (0.5.3) still pins `@fhevm/solidity` 0.11.1 while the current Zama template ships 0.14.9, so the escrow depends only on that interface and the mock is swapped for the real cUSDT at deploy.
+
+Two guards the tests prove: a client who owns less than share + fee opens a job worth **0 on both lines** (no partial payout, no revert that would leak the amount); and an encrypted share + fee that wraps past 2^64 is treated as a failed deposit (without the guard, the overflow test fails: the client loses the deposit).
 
 ## The flow
 
