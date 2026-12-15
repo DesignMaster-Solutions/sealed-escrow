@@ -37,10 +37,10 @@ Limits: gas varies by a few dozen units between runs (input proof bytes); these 
 
 [`test/PublicView.ts`](test/PublicView.ts) runs the same job (open 900 + 100, deliver, release) through both escrows and scans every public byte of the three transactions for the amounts, written as on-chain words.
 
-| Escrow | Transactions | Bytes of our contracts' logs | Found in our logs (900 / 100 / 1,000) | Found in calldata + host logs, local cleartext host only |
-|---|---:|---:|---:|---:|
-| Open (plain ERC-20) | 3 | 384 | 1 / 1 / 1 | 1 / 1 / 0 |
-| Sealed (FHE) | 3 | 416 | 0 / 0 / 0 | 2 / 2 / 0 |
+| Escrow              | Transactions | Bytes of our contracts' logs | Found in our logs (900 / 100 / 1,000) | Found in calldata + host logs, local cleartext host only |
+| ------------------- | -----------: | ---------------------------: | ------------------------------------: | -------------------------------------------------------: |
+| Open (plain ERC-20) |            3 |                          384 |                             1 / 1 / 1 |                                                1 / 1 / 0 |
+| Sealed (FHE)        |            3 |                          416 |                             0 / 0 / 0 |                                                2 / 2 / 0 |
 
 Reading it: the open escrow prints the share, the fee and the total in its own token transfer logs, which is exactly what a competitor reads on BscScan. The sealed escrow's contracts (escrow + token) emit 416 bytes of logs per job and none of them is an amount. The test fails if that changes, and its control (the open escrow must show the amounts) keeps a blind scanner from passing.
 
