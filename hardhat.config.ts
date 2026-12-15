@@ -2,7 +2,6 @@ import fhevmPlugin from '@fhevm/hardhat-plugin-v3';
 import hardhatToolboxViemPlugin from '@nomicfoundation/hardhat-toolbox-viem';
 import { configVariable, defineConfig } from 'hardhat/config';
 
-
 export default defineConfig({
   plugins: [hardhatToolboxViemPlugin, fhevmPlugin],
   solidity: {
@@ -33,6 +32,13 @@ export default defineConfig({
       chainType: 'l1',
       chainId: 31337,
       url: 'http://127.0.0.1:8545',
+    },
+    bscTestnet: {
+      type: 'http',
+      chainType: 'l1',
+      chainId: 97,
+      url: 'https://bsc-testnet-dataseed.bnbchain.org',
+      accounts: [configVariable('BSC_TESTNET_PRIVATE_KEY')],
     },
     sepolia: {
       type: 'http',
