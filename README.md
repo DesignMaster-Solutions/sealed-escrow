@@ -5,7 +5,9 @@
 Entry for the **BNB Privacy Hackathon** (HackQuest, Dec 15, 2026 to Jan 15, 2027), track **Zama: Confidential Onchain Finance**.
 Team: Design Master Solutions LLC (solo builder, Alan De Bortolo). Registered on HackQuest on Dec 15, 2026 ([proof](docs/hackquest-registered-2026-12-15.png)).
 
-Status (Dec 15, 2026): **contract and tests done, running on the FHEVM mock.** Next: BSC testnet deploy, web demo, measurements, video.
+Status (Dec 15, 2026): **contract and tests done, running on the FHEVM mock.** Next: BSC testnet deploy, measurements, video.
+
+**See it:** [what an outsider sees, open escrow vs Sealed Escrow](https://designmaster-solutions.github.io/sealed-escrow/), the same job rendered from the events `test/PublicView.ts` recorded.
 
 ```bash
 npm ci
