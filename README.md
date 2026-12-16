@@ -72,7 +72,7 @@ The contract never branches on a decrypted value: release, claim and refund use 
 - Deployment on BNB Smart Chain testnet against Zama's official `cUSDCMock` (`0xbD875FBC6048461f703691793049Da082CeF9e78`, listed on the HackQuest Zama track). Script ready and run: `npx hardhat run scripts/deploy.ts` deploys locally and writes `deployments/<chainId>.json`; with `--network bscTestnet` it reaches chain 97, checks that the Zama ACL, Coprocessor and KMSVerifier contracts are live there (all three live, 170 bytes each), verifies `cUSDCMock` (`6` decimals, implementation `0xc2200ccdb8900a7678f0223528536332c2496795`, 22,346 bytes) exposes `confidentialTransfer`, `confidentialTransferFrom` and `setOperator`, prices `SealedEscrow` against it before sending anything, and stops with exit 2 while the deployer (`0x528F91E65D1Cf0d505DfdeEa0aB0BDD582a2c498`) is short. Measured on chain 97 (Dec 16, 2026): ~1.80M gas at 0.1 gwei = 0.00022 tBNB with 20% headroom (down from ~2.68M gas when deploying a separate token mock). The official faucet only pays addresses holding 0.002 BNB on mainnet, so funding is pending.
 - Web demo (Zama SDK): create a job, deliver, release, and a "public view" pane that shows what an outsider sees on the explorer.
 - Measured: gas and HCU of each step versus a plaintext escrow on the local FHEVM host (done, table above); next, the same on BSC testnet with wall-clock time.
-- 3-minute video and an X thread introducing the project.
+- Article introducing the project (required: X thread or article): [Sealed Escrow on DEV](https://dev.to/alandebortolo/sealed-escrow-paying-freelancers-in-stablecoin-without-publishing-every-rate-zama-fhe-on-bnb-5he9), published Dec 16, 2026. 3-minute video next.
 
 ## Prior art from the same builder
 
