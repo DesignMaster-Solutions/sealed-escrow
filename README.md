@@ -1,17 +1,19 @@
 # Sealed Escrow
 
-**A small agency pays its freelancers in stablecoin, and today every rate, every bonus and every refund is public on the chain.** Competitors read what we pay, freelancers compare each other's rates, and clients see our margin. Sealed Escrow keeps the job escrow on BNB Smart Chain while the amounts stay encrypted with Zama FHE.
+**A small agency pays its freelancers in stablecoin, and today every rate, every bonus and every refund is public on the chain.** Competitors read what the agency pays, freelancers compare each other's rates, and clients see its margin. Sealed Escrow keeps the job escrow on BNB Smart Chain while the amounts stay encrypted with Zama FHE.
 
 Entry for the **BNB Privacy Hackathon** (HackQuest, Dec 15, 2026 to Jan 15, 2027), track **Zama: Confidential Onchain Finance**.
 Team: Design Master Solutions LLC (solo builder, Alan De Bortolo). Registered on HackQuest on Dec 15, 2026 ([proof](docs/hackquest-registered-2026-12-15.png)).
 
-Status (Dec 15, 2026): **contract and tests done, running on the FHEVM mock.** Next: BSC testnet deploy, measurements, video.
+Status (Dec 16, 2026): **contract and tests done, running on the FHEVM mock.** Next: BSC testnet deploy and the same measurements on its receipts.
+
+**Watch it:** [the pitch, 2 min 32 s](https://youtu.be/8euHFE6vbAs) (script and scenes in [`video/demo.json`](video/demo.json)).
 
 **See it:** [what an outsider sees, open escrow vs Sealed Escrow](https://designmaster-solutions.github.io/sealed-escrow/), the same job rendered from the events `test/PublicView.ts` recorded.
 
 ```bash
 npm ci
-npx hardhat test   # 8 tests: release, silent-client claim, refund, underfunded, overflow, per-payee decryption, roles, cost
+npx hardhat test   # 9 tests: release, silent-client claim, refund, underfunded, overflow, per-payee decryption, roles, cost, public view
 ```
 
 - [`contracts/SealedEscrow.sol`](contracts/SealedEscrow.sol): the escrow (`ZamaBscConfig`, chain 97 / 56).
@@ -72,7 +74,8 @@ The contract never branches on a decrypted value: release, claim and refund use 
 - Deployment on BNB Smart Chain testnet against Zama's official `cUSDCMock` (`0xbD875FBC6048461f703691793049Da082CeF9e78`, listed on the HackQuest Zama track). Script ready and run: `npx hardhat run scripts/deploy.ts` deploys locally and writes `deployments/<chainId>.json`; with `--network bscTestnet` it reaches chain 97, checks that the Zama ACL, Coprocessor and KMSVerifier contracts are live there (all three live, 170 bytes each), verifies `cUSDCMock` (`6` decimals, implementation `0xc2200ccdb8900a7678f0223528536332c2496795`, 22,346 bytes) exposes `confidentialTransfer`, `confidentialTransferFrom` and `setOperator`, prices `SealedEscrow` against it before sending anything, and stops with exit 2 while the deployer (`0x528F91E65D1Cf0d505DfdeEa0aB0BDD582a2c498`) is short. Measured on chain 97 (Dec 16, 2026): ~1.80M gas at 0.1 gwei = 0.00022 tBNB with 20% headroom (down from ~2.68M gas when deploying a separate token mock). The official faucet only pays addresses holding 0.002 BNB on mainnet, so funding is pending.
 - Web demo (Zama SDK): create a job, deliver, release, and a "public view" pane that shows what an outsider sees on the explorer.
 - Measured: gas and HCU of each step versus a plaintext escrow on the local FHEVM host (done, table above); next, the same on BSC testnet with wall-clock time.
-- Article introducing the project (required: X thread or article): [Sealed Escrow on DEV](https://dev.to/alandebortolo/sealed-escrow-paying-freelancers-in-stablecoin-without-publishing-every-rate-zama-fhe-on-bnb-5he9), published Dec 16, 2026. 3-minute video next.
+- Article introducing the project (required: X thread or article): [Sealed Escrow on DEV](https://dev.to/alandebortolo/sealed-escrow-paying-freelancers-in-stablecoin-without-publishing-every-rate-zama-fhe-on-bnb-5he9), published Dec 16, 2026.
+- Pitch video (required: up to three minutes): [youtu.be/8euHFE6vbAs](https://youtu.be/8euHFE6vbAs), 2 min 32 s. Its numbers are the local ones above; the last scene says the testnet deploy is still pending.
 
 ## Prior art from the same builder
 

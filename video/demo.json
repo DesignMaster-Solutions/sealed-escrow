@@ -1,0 +1,30 @@
+{
+  "brand": "Sealed Escrow · Design Master Solutions LLC · BNB Privacy Hackathon, Zama track",
+  "voice": "alan", "lang": "en", "bg": "#16181d", "accent": "#f0b90b",
+  "out": "demo.mp4",
+  "scenes": [
+    {"title": "900 to the freelancer, 100 to the agency",
+     "lines": ["One job, paid in", "stablecoin, through a", "normal escrow.", "", "The total, the rate and", "the fee are all on the", "block explorer."],
+     "shots": ["open.png"],
+     "say": "Picture a small agency that pays its freelancers in stablecoin. With a normal escrow contract, everybody can read the payment. Here is one job: nine hundred to the freelancer, one hundred to the agency. The total, the rate and the fee are all on the explorer. Competitors see what the agency pays, and clients see its margin."},
+    {"title": "The same job, sealed",
+     "lines": ["Same amounts.", "Same three steps.", "", "Who and when: public.", "How much: encrypted."],
+     "shots": ["sealed.png"],
+     "say": "Now the same job, through our contract. An outsider still sees who took part, the delivery link, and when the job was released, because the rules need that. The amounts are not there. Both panels are drawn from the events our test recorded, not typed by hand."},
+    {"title": "How a job runs",
+     "mono": ["1  Client opens the job      share and fee go in encrypted (euint64)", "2  Freelancer delivers       posts the link, the review clock starts", "3  Client releases           each payee gets an encrypted transfer", "", "   Client goes silent        the freelancer claims after the review window", "   Nothing delivered         the client is refunded after the deadline", "", "   Who can decrypt           client: both lines", "                             freelancer: own share   agency: own fee"],
+     "say": "The client deposits, and the split goes in encrypted. The freelancer posts the delivery link. The client releases, and each side gets an encrypted transfer. If the client goes silent, the freelancer can claim. If nothing is delivered, the client gets the money back. Each payee can decrypt only their own line."},
+    {"title": "A short deposit must not leak, or pay",
+     "mono": ["euint64 total = FHE.add(share, fee);", "ebool noWrap  = FHE.ge(total, share);", "total = FHE.select(noWrap, total, FHE.asEuint64(0));", "", "euint64 moved = token.confidentialTransferFrom(msg.sender, address(this), total);", "ebool funded  = FHE.and(noWrap, FHE.eq(moved, total));", "", "share = FHE.select(funded, share, FHE.asEuint64(0));", "fee   = FHE.select(funded, fee,   FHE.asEuint64(0));"],
+     "say": "The hard part is failure. If the client deposits less than promised, a revert would tell everyone something about the amount. So the contract never decrypts. It selects between the real value and zero, under encryption. An underfunded job simply holds zero, and whatever moved goes back to the client."},
+    {"title": "Nine tests, including the ways it can go wrong",
+     "mono_cmd": "npx hardhat test", "mono_cwd": "..", "mono_grep": ["    ✔"],
+     "say": "This is the real test run. It covers release, the silent client, the refund, the underfunded job, and an overflow that would otherwise pay out more than the deposit. One test scans every log our contracts emit, and fails if an amount shows up."},
+    {"title": "What privacy costs, measured",
+     "mono": ["step                     open escrow      sealed      times", "open the job                 184,713   2,558,348      13.9x", "deliver                       54,208      56,405       1.0x", "release                       88,560   1,124,151      12.7x", "whole job                    327,481   3,738,904      11.4x", "", "Heaviest step uses 10% of Zama's per-transaction compute cap.", "Gas on the local FHEVM host, not on testnet."],
+     "say": "Privacy is not free. The whole job costs about eleven times the gas of the open version, measured on a local test host. The heaviest step uses ten percent of the compute limit for one transaction, so there is room for more payees."},
+    {"title": "Where it stands on BNB testnet",
+     "mono": ["Checked by scripts/deploy.ts on chain 97, 16 Dec 2026 (summary)", "Zama ACL            live", "Zama Coprocessor    live", "Zama KMSVerifier    live", "token cUSDCMock     live, ERC-7984 selectors ok", "deploy needs        ~1,797,957 gas = 0.000216 tBNB (our wallet is still empty)", "", "Contract and tests: done.   Testnet deploy: next.", "", "github.com/DesignMaster-Solutions/sealed-escrow"],
+     "say": "The deploy script already checks Zama's live contracts and the official confidential dollar token on BNB testnet. The deployment itself is the next step. If you pay people on chain, tell me: which part of an invoice would you never want public? The code is open, and the link is on the screen."}
+  ]
+}
