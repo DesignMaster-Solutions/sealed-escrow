@@ -1,0 +1,8 @@
+{
+  "chainId": 97,
+  "deployer": "0x528f91e65d1cf0d505dfdeea0ab0bdd582a2c498",
+  "token": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "tokenSource": "existing",
+  "SealedEscrow": "0xaa4c25f007a4616f17562d8d28465ee88484878c",
+  "spent": "0.0001633863"
+}
