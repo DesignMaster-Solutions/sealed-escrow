@@ -25,7 +25,7 @@ Two guards the tests prove: a client who owns less than share + fee opens a job 
 
 ## The web demo
 
-**[Open it](https://designmaster-solutions.github.io/sealed-escrow/app/)** and seal a number: no wallet, no gas. The browser encrypts it with Zama's key for BNB Smart Chain testnet and Zama's relayer checks the proof. Measured on Dec 21, 2026 in Chrome on a desktop PC (one run each): 33.9 s the first time, which includes downloading the public key, and 11.5 s the second time.
+**[Open it](https://designmaster-solutions.github.io/sealed-escrow/app/)** and seal a number: no wallet, no gas. The browser encrypts it with Zama's key for BNB Smart Chain testnet and Zama's relayer checks the proof. Measured on Dec 21, 2026 in Chrome on a desktop PC (one run each): 33.9 s the first time, which includes downloading the public key, and 11.5 s the second time. On a tablet (Redmi Pad 2, Dec 22, one run) it took 45.2 s.
 
 Opening, delivering and paying a job uses the same page and stays switched off until the contract is on BSC testnet. It already runs end to end against a local node:
 
