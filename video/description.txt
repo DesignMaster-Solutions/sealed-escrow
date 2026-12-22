@@ -2,9 +2,10 @@ A small agency pays its freelancers in stablecoin, and every rate and fee is rea
 
 Built for the BNB Privacy Hackathon, track Zama: Confidential Onchain Finance.
 
+Try it, no wallet needed: https://designmaster-solutions.github.io/sealed-escrow/app/
 Code: https://github.com/DesignMaster-Solutions/sealed-escrow
 What an outsider sees, side by side: https://designmaster-solutions.github.io/sealed-escrow/
 Article: https://dev.to/alandebortolo/sealed-escrow-paying-freelancers-in-stablecoin-without-publishing-every-rate-zama-fhe-on-bnb-5he9
 
-Status on December 16, 2026: contract and 9 tests done on the local FHEVM host. Gas numbers are local. The BSC testnet deploy is the next step.
+Status on December 22, 2026: live on BSC testnet at 0xaa4c25f007a4616f17562d8d28465ee88484878c. One job of 900 + 100 was opened, delivered and paid there; none of the amounts is readable in its receipts. The silent-client claim and the refund ran only on the local host.
 The narration uses a synthetic version of my own voice.

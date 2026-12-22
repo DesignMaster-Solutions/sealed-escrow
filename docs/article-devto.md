@@ -7,7 +7,7 @@ What an outsider sees, open escrow vs sealed escrow: https://designmaster-soluti
 
 The pitch in two and a half minutes:
 
-{% embed https://youtu.be/8euHFE6vbAs %}
+{% embed https://youtu.be/gwTT6A6zCRg %}
 
 ## The flow
 
@@ -46,11 +46,13 @@ About 11x the gas on the paid path. The heaviest step, `open`, uses 10% of the p
 
 I also scanned every public byte of the three transactions for the amounts. The open escrow prints share, fee and total in its own token transfer logs, which is exactly what anyone reads on an explorer. Sealed Escrow and its token emit 416 bytes of logs per job and none of them is an amount. The test fails if that changes, and its control (the open escrow must show the amounts) keeps a blind scanner from passing.
 
-## Where it stands, honestly
+## Where it stands, honestly (updated December 22, 2026)
 
-- Contract and tests: done, running on the FHEVM mock (`npx hardhat test`).
-- BSC testnet: the deploy script targets Zama's official `cUSDCMock` on chain 97 (`0xbD875FBC6048461f703691793049Da082CeF9e78`), checks that the Zama ACL, Coprocessor and KMSVerifier are live there and that the token exposes the three ERC-7984 calls the escrow uses, then prices the deploy: about 1.8M gas, 0.00022 tBNB. It stops before sending because the deployer wallet is still unfunded. The numbers above are local (Hardhat + FHEVM mock host), not testnet receipts, and the scan above is only conclusive once it runs on testnet receipts, where the input proof is real ciphertext.
-- Next: the testnet deploy, the same measurements on real receipts, and the web demo against the testnet.
+- Live on BSC testnet: [`0xaa4c25f007a4616f17562d8d28465ee88484878c`](https://testnet.bscscan.com/address/0xaa4c25f007a4616f17562d8d28465ee88484878c), using Zama's official `cUSDCMock`.
+- One job of 900 + 100 was opened, delivered and paid there from the [published page](https://designmaster-solutions.github.io/sealed-escrow/app/). Gas from its receipts: open 1,447,080, deliver 78,780, release 756,957.
+- I searched the 14,604 public bytes of that job for 900, 100 and 1,000 and found none. The control works: turning ordinary test USDC into sealed cUSDC is a public transfer, and the scan finds the 1,000 there. So a client who wraps exactly the job total right before opening gives the total away. Wrap a round sum ahead of time.
+- You can seal a number in your browser on that page, with no wallet.
+- Not done: the testnet job was signed by a scripted wallet, so MetaMask and Trust Wallet are untested, and the silent-client claim and the refund ran only on the local host. The comparison table above is local too.
 
 ## One question for FHEVM builders
 

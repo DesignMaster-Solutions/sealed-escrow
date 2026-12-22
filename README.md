@@ -7,7 +7,7 @@ Team: Design Master Solutions LLC (solo builder, Alan De Bortolo). Registered on
 
 Status (Dec 22, 2026): **live on BSC testnet at [`0xaa4c25f007a4616f17562d8d28465ee88484878c`](https://testnet.bscscan.com/address/0xaa4c25f007a4616f17562d8d28465ee88484878c). One job of 900 + 100 was opened, delivered and paid there from the published page, and none of the amounts is readable in its receipts.**
 
-**Watch it:** [the pitch, 2 min 32 s](https://youtu.be/8euHFE6vbAs) (script and scenes in [`video/demo.json`](video/demo.json)).
+**Watch it:** [the pitch, 2 min 38 s](https://youtu.be/gwTT6A6zCRg) (script and scenes in [`video/demo.json`](video/demo.json)).
 
 **Try it:** [seal a number in your browser](https://designmaster-solutions.github.io/sealed-escrow/app/), no wallet needed.
 
@@ -123,7 +123,7 @@ The contract never branches on a decrypted value: release, claim and refund use 
 - Web demo ([Zama SDK](https://docs.zama.org/protocol/sdk) 3.10, done, section above): open a job, deliver, release, claim or refund, next to a pane with what the whole chain can read.
 - Measured: gas and HCU of each step versus a plaintext escrow on the local FHEVM host (done, table above); gas and public bytes on BSC testnet (done, table above).
 - Article introducing the project (required: X thread or article): [Sealed Escrow on DEV](https://dev.to/alandebortolo/sealed-escrow-paying-freelancers-in-stablecoin-without-publishing-every-rate-zama-fhe-on-bnb-5he9), published Dec 16, 2026.
-- Pitch video (required: up to three minutes): [youtu.be/8euHFE6vbAs](https://youtu.be/8euHFE6vbAs), 2 min 32 s. Its numbers are the local ones above; it was recorded before the testnet deploy, so its last scene still calls it pending.
+- Pitch video (required: up to three minutes): [youtu.be/gwTT6A6zCRg](https://youtu.be/gwTT6A6zCRg), 2 min 38 s. The side-by-side costs in it are local; the last column and the last scene are job 1 on BSC testnet.
 
 ## Prior art from the same builder
 

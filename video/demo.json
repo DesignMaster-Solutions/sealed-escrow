@@ -66,32 +66,34 @@
     {
       "title": "What privacy costs, measured",
       "mono": [
-        "step                     open escrow      sealed      times",
-        "open the job                 184,713   2,558,348      13.9x",
-        "deliver                       54,208      56,405       1.0x",
-        "release                       88,560   1,124,151      12.7x",
-        "whole job                    327,481   3,738,904      11.4x",
+        "gas per step             open escrow      sealed      times     sealed, BNB testnet",
+        "open the job                 184,713   2,558,348      13.9x               1,447,080",
+        "deliver                       54,208      56,405       1.0x                  78,780",
+        "release                       88,560   1,124,151      12.7x                 756,957",
+        "whole job                    327,481   3,738,904      11.4x               2,282,817",
         "",
-        "Heaviest step uses 10% of Zama's per-transaction compute cap.",
-        "Gas on the local FHEVM host, not on testnet."
+        "First three columns: same job side by side on the local FHEVM host.",
+        "Last column: receipts of job 1 on chain 97.",
+        "Heaviest step uses 10% of Zama's per-transaction compute cap (local)."
       ],
-      "say": "Privacy is not free. The whole job costs about eleven times the gas of the open version, measured on a local test host. The heaviest step uses ten percent of the compute limit for one transaction, so there is room for more payees."
+      "say": "Privacy is not free. Side by side on a local test host, the whole job costs about eleven times the gas of the open version. On BNB testnet, with real encryption, it used two point three million gas. The heaviest step uses ten percent of the compute limit for one transaction, so there is room for more payees."
     },
     {
-      "title": "Where it stands on BNB testnet",
-      "mono": [
-        "Checked by scripts/deploy.ts on chain 97, 16 Dec 2026 (summary)",
-        "Zama ACL            live",
-        "Zama Coprocessor    live",
-        "Zama KMSVerifier    live",
-        "token cUSDCMock     live, ERC-7984 selectors ok",
-        "deploy needs        ~1,797,957 gas = 0.000216 tBNB (our wallet is still empty)",
+      "title": "Live on BNB testnet: job 1, paid",
+      "lines": [
+        "Opened, delivered and",
+        "paid on Dec 22, 2026.",
         "",
-        "Contract and tests: done.   Testnet deploy: next.",
+        "Public bytes searched:",
+        "14,604",
+        "Amounts found: 0",
         "",
-        "github.com/DesignMaster-Solutions/sealed-escrow"
+        "Try it, no wallet:",
+        "designmaster-solutions",
+        "  .github.io/sealed-escrow"
       ],
-      "say": "The deploy script already checks Zama's live contracts and the official confidential dollar token on BNB testnet. The deployment itself is the next step. If you pay people on chain, tell me: which part of an invoice would you never want public? The code is open, and the link is on the screen."
+      "shots": ["job1.png"],
+      "say": "And this is job number one, live on BNB testnet, as anyone can open it today. It says released, and both amounts stay sealed. We searched every public byte of its three transactions for the amounts, and found none. You can seal a number on this page without a wallet. If you pay people on chain, tell me: which part of an invoice would you never want public?"
     }
   ]
 }
