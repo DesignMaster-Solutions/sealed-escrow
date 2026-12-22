@@ -3,7 +3,7 @@
 **A small agency pays its freelancers in stablecoin, and today every rate, every bonus and every refund is public on the chain.** Competitors read what the agency pays, freelancers compare each other's rates, and clients see its margin. Sealed Escrow keeps the job escrow on BNB Smart Chain while the amounts stay encrypted with Zama FHE.
 
 Entry for the **BNB Privacy Hackathon** (HackQuest, Dec 15, 2026 to Jan 15, 2027), track **Zama: Confidential Onchain Finance**.
-Team: Design Master Solutions LLC (solo builder, Alan De Bortolo). Registered on HackQuest on Dec 15, 2026 ([proof](docs/hackquest-registered-2026-12-15.png)).
+Team: Design Master Solutions LLC (solo builder, Alan De Bortolo). Registered on HackQuest on Dec 15, 2026 ([proof](docs/hackquest-registered-2026-12-15.png)), submitted on Dec 22, 2026 ([project page](https://www.hackquest.io/projects/Sealed-Escrow), [X post](https://x.com/alandebortolo/status/2135330138665648444)).
 
 Status (Dec 22, 2026): **live on BSC testnet at [`0xaa4c25f007a4616f17562d8d28465ee88484878c`](https://testnet.bscscan.com/address/0xaa4c25f007a4616f17562d8d28465ee88484878c). One job of 900 + 100 was opened, delivered and paid there from the published page, and none of the amounts is readable in its receipts.**
 
