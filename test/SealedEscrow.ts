@@ -18,7 +18,9 @@ void describe('SealedEscrow', async function () {
     return (await publicClient.getBlock()).timestamp;
   }
 
-  async function balance(token: { address: `0x${string}`; read: any }, who: { account: { address: `0x${string}` } }) {
+  type Hex = `0x${string}`;
+  type Token = { address: Hex; read: { confidentialBalanceOf(args: [Hex]): Promise<Hex> } };
+  async function balance(token: Token, who: { account: { address: Hex } }) {
     const handle = await token.read.confidentialBalanceOf([who.account.address]);
     if (handle === zeroHash) return 0n; // never-touched balance
     return fhevm.helpers.decryptUint64({

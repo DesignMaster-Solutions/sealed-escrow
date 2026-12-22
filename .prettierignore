@@ -24,5 +24,6 @@ package-lock.json
 pnpm-lock.yaml
 yarn.lock
 docs/cost.md
+docs/public-view.md
 docs/app
 web/node_modules

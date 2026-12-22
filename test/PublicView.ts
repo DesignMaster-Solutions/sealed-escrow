@@ -56,7 +56,7 @@ void describe('Public view: what the chain shows an outsider', async function ()
         ours += bytes;
         const d = decodeEventLog({ abi: c.abi, data: log.data, topics: log.topics });
         const args = Object.fromEntries(Object.entries(d.args ?? {}).map(([k, v]) => [k, String(v)]));
-        events.push({ step: steps[i] ?? String(i), contract: c.name, event: d.eventName, args });
+        events.push({ step: steps[i] ?? String(i), contract: c.name, event: String(d.eventName), args });
       }
     }
     return { tx: hashes.length, ourBytes: ours.length / 2, ours: hits(ours), mock: hits(mock), events };

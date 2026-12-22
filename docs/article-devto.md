@@ -17,12 +17,12 @@ The pitch in two and a half minutes:
 
 ## What stays encrypted, and who can decrypt it
 
-| Data | Visible on chain | Who can decrypt |
-| --- | --- | --- |
-| Job amount | no (`euint64` handle) | client, payees of that job |
-| Split per payee | no | client, and each payee only their own share |
-| Payee balances | no | the balance owner |
-| Job state, deadlines, delivery link, addresses | yes | everyone (needed to enforce the rules) |
+| Data                                           | Visible on chain      | Who can decrypt                             |
+| ---------------------------------------------- | --------------------- | ------------------------------------------- |
+| Job amount                                     | no (`euint64` handle) | client, payees of that job                  |
+| Split per payee                                | no                    | client, and each payee only their own share |
+| Payee balances                                 | no                    | the balance owner                           |
+| Job state, deadlines, delivery link, addresses | yes                   | everyone (needed to enforce the rules)      |
 
 The contract never branches on a decrypted value. Release, claim and refund use `FHE.select`, so a failed or partial transfer does not leak the amount through a revert.
 
@@ -35,12 +35,12 @@ The contract never branches on a decrypted value. Release, claim and refund use 
 
 I ran the same job (900 + 100) through Sealed Escrow and through a plaintext twin with a plain ERC-20, side by side, on the local FHEVM host. Gas comes from the receipts, HCU from `fhevm.computeTransactionHCU`.
 
-| Step | Open escrow gas | Sealed escrow gas | x |
-| --- | ---: | ---: | ---: |
-| open (deposit share + fee) | 184,713 | 2,558,348 | 13.9 |
-| deliver (link, no money) | 54,208 | 56,405 | 1.0 |
-| release (pay both lines) | 88,560 | 1,124,151 | 12.7 |
-| happy path total | 327,481 | 3,738,904 | 11.4 |
+| Step                       | Open escrow gas | Sealed escrow gas |    x |
+| -------------------------- | --------------: | ----------------: | ---: |
+| open (deposit share + fee) |         184,713 |         2,558,348 | 13.9 |
+| deliver (link, no money)   |          54,208 |            56,405 |  1.0 |
+| release (pay both lines)   |          88,560 |         1,124,151 | 12.7 |
+| happy path total           |         327,481 |         3,738,904 | 11.4 |
 
 About 11x the gas on the paid path. The heaviest step, `open`, uses 10% of the per-transaction HCU cap, so a job has room for more payees.
 

@@ -196,11 +196,6 @@ async function openJob(form) {
   const fee = amount(f.fee, 'Agency fee');
   if (share + fee > MAX_U64) throw new Error('Share plus fee is too large');
 
-  if (!(await publicClient.readContract(token('isOperator', [account, addresses.SealedEscrow])))) {
-    // One hour is enough: the escrow only pulls money inside open().
-    const until = Math.floor(Date.now() / 1000) + 3600;
-    await send(token('setOperator', [addresses.SealedEscrow, until]), 'Letting the escrow take this deposit.');
-  }
   say('Sealing both amounts in your browser.');
   // One proof covers both numbers, so the browser seals once (about 11 s on testnet) instead of twice.
   const { encryptedValues, inputProof } = await sdk.encrypt({
@@ -208,7 +203,16 @@ async function openJob(form) {
     contractAddress: addresses.SealedEscrow,
     userAddress: account,
   });
+  // The token compares the permission with the block time, so a phone with a wrong clock must not set it.
   const { timestamp } = await publicClient.getBlock();
+  // Asked after sealing, which can take half a minute: a permission about to end would expire meanwhile.
+  if (!(await publicClient.readContract(token('isOperator', [account, addresses.SealedEscrow])))) {
+    // One hour is enough: the escrow only pulls money inside open().
+    await send(
+      token('setOperator', [addresses.SealedEscrow, Number(timestamp) + 3600]),
+      'Letting the escrow take this deposit.',
+    );
+  }
   const receipt = await send(
     escrow('open', [
       f.freelancer,

@@ -5,7 +5,7 @@
 Entry for the **BNB Privacy Hackathon** (HackQuest, Dec 15, 2026 to Jan 15, 2027), track **Zama: Confidential Onchain Finance**.
 Team: Design Master Solutions LLC (solo builder, Alan De Bortolo). Registered on HackQuest on Dec 15, 2026 ([proof](docs/hackquest-registered-2026-12-15.png)).
 
-Status (Dec 21, 2026): **contract, tests and web demo done; the demo seals numbers against BSC testnet today, and jobs run on a local node.** Next: BSC testnet deploy and the same measurements on its receipts.
+Status (Dec 22, 2026): **contract, tests and web demo done; the demo seals numbers against BSC testnet today, and jobs run on a local node.** Next: BSC testnet deploy and the same measurements on its receipts.
 
 **Watch it:** [the pitch, 2 min 32 s](https://youtu.be/8euHFE6vbAs) (script and scenes in [`video/demo.json`](video/demo.json)).
 
@@ -41,9 +41,11 @@ With `?local` a menu switches between client, freelancer, agency and outsider. [
 - the client reads 900 and 100, the freelancer reads only 900, the agency reads only 100, and the outsider gets no button to open anything;
 - the public pane shows no amount;
 - the freelancer ends with 900 more, and cannot collect before the review window ends;
+- after a day of silence from the client, the freelancer collects the 900 without anyone's approval;
+- after a missed deadline, the client gets the full 1,000 back, and the freelancer has nothing left to deliver;
 - a client without enough balance is told the job opened empty. The contract cannot revert there, because a revert would reveal the shortfall, so the page decrypts the client's own line and says it.
 
-Limits: the end-to-end run uses the local cleartext host, so it proves the contract calls and the permissions, not the encryption. The encryption is what the wallet-free box runs against testnet. Connecting a real wallet and minting the official test cUSDC have not been run yet, because they need the testnet deploy. The claim and refund buttons are not in the browser run; the contract tests cover both exits.
+Limits: the end-to-end run uses the local cleartext host, so it proves the contract calls and the permissions, not the encryption. The encryption is what the wallet-free box runs against testnet. Connecting a real wallet and minting the official test cUSDC have not been run yet, because they need the testnet deploy. The two waiting periods are real contract checks, but the run moves the local node's clock forward one day instead of waiting. Adding them (Dec 22, 2026) exposed a bug in the page, now fixed: it dated the deposit permission by the device's clock, so a client whose clock was over an hour behind the chain got "not operator".
 
 ## What privacy costs (measured, Dec 15, 2026)
 

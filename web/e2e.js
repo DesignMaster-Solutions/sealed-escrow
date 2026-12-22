@@ -1,5 +1,6 @@
 // Browser end-to-end check for ?local. Paste into the page (or `browse js`) with `npm run chain` and a local deploy up.
-// Drives the DOM only: fund, open, reveal per role, deliver, pay, short deposit, script link refused.
+// Drives the DOM only: fund, open, reveal per role, deliver, pay, short deposit, script link refused,
+// then collect after a silent client and refund after a missed deadline (the local node's clock is moved forward).
 const $ = (s) => document.querySelector(s);
 const until = async (what, fn, ms = 25000) => {
   const end = Date.now() + ms;
@@ -27,6 +28,34 @@ const balance = async () => {
   $('#reveal').click();
   return until('balance', () => /cUSDC/.test($('#bal').textContent) && $('#bal').textContent);
 };
+const number = (t) => parseFloat(t.replace(/,/g, ''));
+const rpc = async (method, params = []) => {
+  const r = await fetch('http://127.0.0.1:8545', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+  });
+  const { error, result } = await r.json();
+  if (error) throw new Error(`${method}: ${error.message}`);
+  return result;
+};
+// Moves the node's clock past the deadline or the review window and shows the job again.
+const oneDayLater = async (job) => {
+  await rpc('evm_increaseTime', [86401]);
+  await rpc('evm_mine');
+  $('#jobForm').elements.id.value = job;
+  $('#job').replaceChildren();
+  $('#jobForm [type=submit]').click();
+  await until('job shown', () => $('#job dl'));
+};
+const openFunded = async () => {
+  $('#fund').click();
+  await until('funded', () => /cUSDC/.test($('#bal').textContent));
+  $('#openForm').elements.days.value = 1;
+  $('#openForm').elements.review.value = 1;
+  $('#openForm [type=submit]').click();
+  return (await msg(/is open and holds/)).match(/Job (\d+)/)[1];
+};
 const out = [];
 const check = (name, got, want) =>
   out.push(`${JSON.stringify(got) === JSON.stringify(want) ? 'ok  ' : 'FAIL'} ${name}: ${JSON.stringify(got)}`);
@@ -35,10 +64,10 @@ try {
   await role('client');
   $('#fund').click();
   await until('funded', () => /cUSDC/.test($('#bal').textContent));
-  const start = parseFloat($('#bal').textContent.replace(/,/g, ''));
+  const start = number($('#bal').textContent);
   check('funded at least 1,000', start >= 1000, true);
   await role('freelancer');
-  const before = parseFloat((await balance()).replace(/,/g, ''));
+  const before = number(await balance());
 
   await role('client');
   $('#openForm [type=submit]').click();
@@ -73,11 +102,36 @@ try {
   (await until('pay', () => button('Accept and pay'))).click();
   await msg(/^Paid/);
   await role('freelancer');
-  check('freelancer received', parseFloat((await balance()).replace(/,/g, '')) - before, 900);
+  check('freelancer received', number(await balance()) - before, 900);
 
   await role('outsider'); // holds nothing: the job opens empty and the page must say so
   $('#openForm [type=submit]').click();
   check('short deposit is reported', /opened empty/.test(await msg(/opened empty|is open and holds/)), true);
+
+  await role('freelancer');
+  const beforeClaim = number(await balance());
+  await role('client');
+  const silent = await openFunded();
+  await role('freelancer');
+  $('#job input[type=url]').value = 'https://example.com/delivery.zip';
+  button('Deliver').click();
+  await msg(/^Delivered/);
+  check('cannot collect inside the review window', !!button('Collect my share'), false);
+  await oneDayLater(silent);
+  button('Collect my share').click();
+  check('collect after a silent client', await msg(/^Paid/), 'Paid. The client stayed silent past the review window.');
+  check('freelancer collected', number(await balance()) - beforeClaim, 900);
+
+  await role('client');
+  const missed = await openFunded();
+  const locked = number(await balance());
+  check('no refund before the deadline', !!button('Refund me'), false);
+  await oneDayLater(missed);
+  button('Refund me').click();
+  await msg(/^Refunded/);
+  check('client got share and fee back', number(await balance()) - locked, 1000);
+  await role('freelancer');
+  check('nothing left to deliver after the refund', !!button('Deliver'), false);
   await role('client');
 } catch (e) {
   out.push(`FAIL ${e.message}`);
