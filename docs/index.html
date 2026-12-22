@@ -42,7 +42,7 @@
     <section class="leak" id="open"><h2>Open escrow (plain ERC-20)</h2></section>
     <section class="safe" id="sealed"><h2>Sealed Escrow (Zama FHE)</h2></section>
   </div>
-  <p class="note" id="limits">Limits: local Hardhat run with the FHEVM mock host, not BSC testnet receipts yet. The confidential token here is a test mock that emits no events; the real cUSDT (ERC-7984) emits a transfer event whose amount field is an encrypted handle, and the same scan will run on testnet receipts after the deploy. Calldata and FHEVM host logs are left out of this page: on the local cleartext host they carry the plaintext by design, on testnet they carry ciphertext and a proof (see the <a href="https://github.com/DesignMaster-Solutions/sealed-escrow#what-an-outsider-sees-measured-dec-15-2026">README</a>).</p>
+  <p class="note" id="limits">These events come from a local run with a test token. The same scan on a real job, paid on BSC testnet on Dec 22, 2026 through <a href="https://testnet.bscscan.com/address/0xaa4c25f007a4616f17562d8d28465ee88484878c">the live contract</a>, also found none of the three amounts, in the logs, the calldata or the Zama host logs. Wrapping test USDC into its sealed form is public, so that step does show its amount (see the <a href="https://github.com/DesignMaster-Solutions/sealed-escrow#the-same-scan-on-bsc-testnet-measured-dec-22-2026">README</a>).</p>
 </main>
 <script>
 (async () => {
