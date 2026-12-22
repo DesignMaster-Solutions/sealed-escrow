@@ -1,0 +1,257 @@
+:root {
+  --ink: #16181d;
+  --mute: #565c6a;
+  --line: #d4d7de;
+  --bg: #f3f5f8;
+  --paper: #fff;
+  --wax: #f3ba2f;
+  --leak: #b42318;
+  --ok: #0f6b46;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  font:
+    16px/1.5 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+header,
+main,
+footer {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-block: 16px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.seal {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: linear-gradient(var(--wax), var(--wax)) center/14px 5px no-repeat var(--ink);
+}
+.who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.who label {
+  font-size: 14px;
+  white-space: nowrap;
+}
+h1 {
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 28px 0 12px;
+  max-width: 20ch;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 21px;
+  margin: 0 0 6px;
+}
+.lede {
+  font-size: 18px;
+  color: var(--mute);
+  max-width: 62ch;
+  margin: 0 0 16px;
+}
+.net {
+  margin: 0 0 28px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  font-size: 15px;
+}
+section {
+  border-top: 1px solid var(--line);
+  padding: 26px 0 30px;
+}
+section > p {
+  max-width: 66ch;
+  margin: 0 0 14px;
+}
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 550;
+}
+small {
+  font-weight: 400;
+  color: var(--mute);
+  font-size: 13px;
+}
+input,
+select {
+  font: inherit;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 11px;
+  min-height: 44px;
+  border: 1px solid #9a9fab;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.who select {
+  width: auto;
+  margin: 0;
+}
+button {
+  font: inherit;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:hover {
+  background: #333845;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+button.link {
+  background: none;
+  color: var(--ink);
+  padding: 0 4px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline: 3px solid var(--wax);
+  outline-offset: 2px;
+}
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  max-width: 420px;
+}
+.row label {
+  flex: 1;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.grid button {
+  justify-self: start;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 18px;
+}
+.pair > div {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+.pair h3 {
+  font-size: 14px;
+  margin: 0 0 8px;
+  color: var(--mute);
+  font-weight: 600;
+}
+.pair dl {
+  margin: 0;
+}
+.pair dt {
+  font-size: 14px;
+  color: var(--mute);
+}
+.pair dd {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pair dd.hex {
+  font:
+    13px/1.45 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+.acts {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 12px;
+  align-items: end;
+  margin-top: 16px;
+}
+.acts label {
+  flex: 1;
+  max-width: 420px;
+}
+.msg {
+  position: sticky;
+  bottom: 12px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.msg:empty {
+  display: none;
+}
+.msg.bad {
+  background: var(--leak);
+}
+footer {
+  font-size: 14px;
+  color: var(--mute);
+  padding-block: 20px 40px;
+}
+a {
+  color: inherit;
+}
+@media (max-width: 640px) {
+  .grid,
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  .who label {
+    font-size: 0;
+  }
+  .who label select {
+    font-size: 15px;
+  }
+}

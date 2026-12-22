@@ -9,7 +9,7 @@
 <meta property="og:title" content="Sealed Escrow · what an outsider sees">
 <meta property="og:description" content="Open escrow: the rate, the fee and the total are on the explorer. Sealed escrow: none of them.">
 <style>
-  :root { --ink:#16181d; --mute:#5b6170; --line:#d9dce3; --bg:#f6f5f1; --leak:#b42318; --leakbg:#fde8e6; --ok:#0f6b46; --okbg:#e3f3ec; }
+  :root { --ink:#16181d; --mute:#5b6170; --line:#d9dce3; --bg:#f3f5f8; --leak:#b42318; --leakbg:#fde8e6; --ok:#0f6b46; --okbg:#e3f3ec; }
   * { box-sizing:border-box; }
   body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
   main { max-width:1120px; margin:0 auto; padding:32px 20px 48px; }
@@ -37,6 +37,7 @@
 <main>
   <h1>An agency pays a freelancer 900 USDT and keeps a 100 USDT fee. Who else can see that?</h1>
   <p class="lede">The same job (open, deliver, release) run through a plain ERC-20 escrow and through Sealed Escrow, with every event our contracts emitted shown the way a block explorer shows it. Nothing here is typed by hand: the page reads <a href="public-view.json">public-view.json</a>, written by <a href="https://github.com/DesignMaster-Solutions/sealed-escrow/blob/main/test/PublicView.ts">test/PublicView.ts</a>, which fails if a sealed event ever carries an amount.</p>
+  <p class="lede"><a href="app/">Seal a number yourself, no wallet needed</a></p>
   <div class="cols">
     <section class="leak" id="open"><h2>Open escrow (plain ERC-20)</h2></section>
     <section class="safe" id="sealed"><h2>Sealed Escrow (Zama FHE)</h2></section>

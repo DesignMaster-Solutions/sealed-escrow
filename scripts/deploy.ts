@@ -94,7 +94,10 @@ if (existingToken) {
   gas =
     (await publicClient.estimateGas({
       account: deployer.account.address,
-      data: encodeDeployData({ abi: tokenArtifact.default.abi, bytecode: tokenArtifact.default.bytecode as `0x${string}` }),
+      data: encodeDeployData({
+        abi: tokenArtifact.default.abi,
+        bytecode: tokenArtifact.default.bytecode as `0x${string}`,
+      }),
     })) +
     // shortcut: escrow is priced against the predicted token address; if estimating fails on a chain that checks the token, deploy the token first.
     (await publicClient.estimateGas({
@@ -108,10 +111,14 @@ if (existingToken) {
 }
 const gasPrice = await publicClient.getGasPrice();
 const need = (gas * gasPrice * 12n) / 10n; // 20% headroom
-console.log(`deploy needs ~${gas} gas at ${gasPrice} wei = ${formatEther(need)} native (with 20% headroom); have ${formatEther(balance)}`);
+console.log(
+  `deploy needs ~${gas} gas at ${gasPrice} wei = ${formatEther(need)} native (with 20% headroom); have ${formatEther(balance)}`,
+);
 if (balance < need) {
   // The official BSC testnet faucet only pays addresses that hold 0.002 BNB on mainnet.
-  console.error(`deployer ${deployer.account.address} is short by ${formatEther(need - balance)} on chain ${chainId}; fund it first`);
+  console.error(
+    `deployer ${deployer.account.address} is short by ${formatEther(need - balance)} on chain ${chainId}; fund it first`,
+  );
   process.exit(2);
 }
 
@@ -126,6 +133,7 @@ const record = {
   SealedEscrow: escrow.address,
   spent: formatEther(balance - (await publicClient.getBalance({ address: deployer.account.address }))),
 };
-mkdirSync('deployments', { recursive: true });
-writeFileSync(`deployments/${chainId}.json`, JSON.stringify(record, null, 2) + '\n');
+// docs/ is what GitHub Pages serves: the web app reads the addresses from here.
+mkdirSync('docs/deployments', { recursive: true });
+writeFileSync(`docs/deployments/${chainId}.json`, JSON.stringify(record, null, 2) + '\n');
 console.log(JSON.stringify(record, null, 2));

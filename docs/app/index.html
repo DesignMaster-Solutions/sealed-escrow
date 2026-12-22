@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sealed Escrow · open, deliver and release a job with sealed amounts</title>
+    <meta
+      name="description"
+      content="Pay a freelancer through an escrow on BNB Smart Chain without publishing the rate or the agency fee. The amounts are encrypted in your browser with Zama FHE."
+    />
+    <link rel="canonical" href="https://designmaster-solutions.github.io/sealed-escrow/app/" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316181d'/%3E%3Crect x='7' y='13' width='18' height='6' rx='1' fill='%23f3ba2f'/%3E%3C/svg%3E"
+    />
+    <script type="module" crossorigin src="./assets/index-DWYffnIy.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/utils-BHNNh_iD.js">
+    <link rel="modulepreload" crossorigin href="./assets/withTimeout-BlhKagYk.js">
+    <link rel="modulepreload" crossorigin href="./assets/secp256k1-BiGIBAwj.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-DRuqjp7A.css">
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="../"><span class="seal" aria-hidden="true"></span>Sealed Escrow</a>
+      <div class="who">
+        <label id="roleBox" hidden
+          >Acting as
+          <select id="role"></select
+        ></label>
+        <button id="connect" type="button">Connect wallet</button>
+      </div>
+    </header>
+    <main>
+      <h1>Pay the freelancer. Keep the rate between the two of you.</h1>
+      <p class="lede">
+        You lock the freelancer's share and the agency's fee in one deposit. Both numbers are encrypted here, in your
+        browser, before they reach BNB Smart Chain.
+      </p>
+      <p id="net" class="net" role="status">Checking the network…</p>
+
+      <section id="try" aria-labelledby="tryH">
+        <h2 id="tryH">Seal a number now, no wallet needed</h2>
+        <p>
+          Type an amount. Your browser encrypts it with Zama's key for BNB Smart Chain testnet, and Zama's relayer
+          checks the proof. Nothing is sent to the chain, so it costs nothing.
+        </p>
+        <form id="tryForm" class="row">
+          <label
+            >Amount in cUSDC <input name="amount" inputmode="decimal" value="900" required autocomplete="off"
+          /></label>
+          <button type="submit">Seal it</button>
+        </form>
+        <div id="tryOut" class="pair" hidden aria-live="polite"></div>
+      </section>
+
+      <section id="openSec" aria-labelledby="openH">
+        <h2 id="openH">Open a job</h2>
+        <p class="bal">
+          Your sealed balance: <output id="bal">hidden</output>
+          <button id="reveal" type="button" class="link">Reveal</button>
+          <button id="fund" type="button" class="link">Get 1,000 test cUSDC</button>
+        </p>
+        <form id="openForm" class="grid">
+          <label
+            >Freelancer address
+            <input
+              name="freelancer"
+              required
+              pattern="0x[0-9a-fA-F]{40}"
+              placeholder="0x…"
+              autocomplete="off"
+              spellcheck="false"
+          /></label>
+          <label
+            >Agency address
+            <input
+              name="agency"
+              required
+              pattern="0x[0-9a-fA-F]{40}"
+              placeholder="0x…"
+              autocomplete="off"
+              spellcheck="false"
+          /></label>
+          <label
+            >Freelancer share, cUSDC <small>sealed</small>
+            <input name="share" inputmode="decimal" value="900" required autocomplete="off"
+          /></label>
+          <label
+            >Agency fee, cUSDC <small>sealed</small>
+            <input name="fee" inputmode="decimal" value="100" required autocomplete="off"
+          /></label>
+          <label
+            >Days to deliver <small>public</small>
+            <input name="days" type="number" min="1" max="365" value="7" required
+          /></label>
+          <label
+            >Days to review <small>public</small>
+            <input name="review" type="number" min="1" max="90" value="3" required
+          /></label>
+          <button type="submit">Seal and deposit</button>
+        </form>
+      </section>
+
+      <section id="jobSec" aria-labelledby="jobH">
+        <h2 id="jobH">Follow a job</h2>
+        <form id="jobForm" class="row">
+          <label>Job number <input name="id" type="number" min="1" required /></label>
+          <button type="submit">Show</button>
+        </form>
+        <div id="job" hidden></div>
+      </section>
+
+      <p id="msg" class="msg" role="status" aria-live="polite"></p>
+    </main>
+    <footer>
+      <p>
+        Test money only. Entry for the BNB Privacy Hackathon, Zama track, by Design Master Solutions LLC.
+        <a href="https://github.com/DesignMaster-Solutions/sealed-escrow">Code and tests</a> ·
+        <a href="../">What an outsider sees</a>
+      </p>
+    </footer>
+  </body>
+</html>
